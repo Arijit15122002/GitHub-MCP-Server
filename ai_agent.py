@@ -12,9 +12,12 @@ async def main():
     content = sys.argv[2]
     message = sys.argv[3]
 
-    MCP_URL = "http://localhost:8000/mcp"
+    # CHANGE THIS to your Render URL after deployment
+    # MCP_URL = "https://github-mcp-server-xvci.onrender.com/mcp"
+    MCP_URL = "http://0.0.0.0:8000/mcp"
 
     print(f"🤖 AI Agent: Creating file '{filename}' on branch 'main'...")
+    print(f"🌐 Connecting to: {MCP_URL}")
     
     try:
         async with Client(MCP_URL) as client:
@@ -23,7 +26,7 @@ async def main():
             print(f"📋 Available tools: {tool_names}")
 
             if "create_or_update_file" not in tool_names:
-                print("❌ create_or_update_file tool not found!")
+                print("❌ create_or_update_file tool not found on server!")
                 return
 
             result = await client.call_tool("create_or_update_file", {
@@ -36,19 +39,21 @@ async def main():
                 "confirm": True
             })
 
-            # Check if the result contains an error
             result_text = str(result)
             if "is_error=True" in result_text or "403" in result_text or "Forbidden" in result_text:
                 print("\n❌ FILE NOT CREATED — GitHub rejected the request (403 Forbidden)")
                 print("🔧 Fix: Your GitHub PAT needs 'Contents: Read and Write' permission")
                 print(result)
             else:
-                print("\n✅ MCP Tool Result:")
+                print("\n✅ File successfully created on GitHub!")
                 print(result)
-                print("\n🎉 File pushed to main branch!")
                 
     except Exception as e:
-        print(f"\n❌ Connection or call failed: {e}")
-        print("🔧 Make sure the MCP server is running: python -m mcp_server.main")
+        print(f"\n❌ Connection failed: {e}")
+        print("🔧 Possible causes:")
+        print("   1. Render free tier spun down — visit the URL in browser first to wake it")
+        print("   2. Render service failed to deploy — check Render dashboard logs")
+        print("   3. Network/CORS blocking local → Render connection")
+        print("   4. Wrong MCP_URL in ai_agent.py")
 
 asyncio.run(main())

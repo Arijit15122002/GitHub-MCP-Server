@@ -132,3 +132,69 @@ def register_tools(mcp):
                 error_message=str(e),
             )
             raise
+
+    # ========================================================================
+    # NEW: Repo file discovery & reading (for AI UI audits)
+    # ========================================================================
+
+    @mcp.tool
+    async def list_repo_files(owner: str, repo: str, ref: str = "main"):
+        """
+        List all files in a GitHub repository (recursive tree).
+
+        Args:
+            owner: The username or organization that owns the repo.
+            repo: The repository name.
+            ref: Branch, tag, or commit SHA. Defaults to "main".
+
+        Returns:
+            A dictionary with a list of file objects and total count.
+        """
+        try:
+            tree = await _github.get_git_tree(owner, repo, ref=ref, recursive=True)
+            files = [item for item in tree.get("tree", []) if item.get("type") == "blob"]
+            log_tool_call(
+                tool_name="list_repo_files",
+                args={"owner": owner, "repo": repo, "ref": ref},
+                success=True,
+            )
+            return {"files": files, "total": len(files), "ref": ref}
+        except Exception as e:
+            log_tool_call(
+                tool_name="list_repo_files",
+                args={"owner": owner, "repo": repo, "ref": ref},
+                success=False,
+                error_message=str(e),
+            )
+            raise
+
+    @mcp.tool
+    async def get_file_contents(owner: str, repo: str, path: str, ref: str = "main"):
+        """
+        Get the contents of a file from a GitHub repository.
+
+        Args:
+            owner: The username or organization that owns the repo.
+            repo: The repository name.
+            path: The file path (e.g., "index.html", "css/style.css").
+            ref: Branch, tag, or commit SHA. Defaults to "main".
+
+        Returns:
+            A dictionary with file path, decoded content, size, and SHA.
+        """
+        try:
+            data = await _github.get_file_contents(owner, repo, path, ref=ref)
+            log_tool_call(
+                tool_name="get_file_contents",
+                args={"owner": owner, "repo": repo, "path": path, "ref": ref},
+                success=True,
+            )
+            return data
+        except Exception as e:
+            log_tool_call(
+                tool_name="get_file_contents",
+                args={"owner": owner, "repo": repo, "path": path, "ref": ref},
+                success=False,
+                error_message=str(e),
+            )
+            raise

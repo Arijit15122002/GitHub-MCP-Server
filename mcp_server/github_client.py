@@ -159,3 +159,40 @@ class GitHubClient:
         Maps to: PUT /repos/{owner}/{repo}/pulls/{pr_number}/merge
         """
         return await self._put(f"/repos/{owner}/{repo}/pulls/{pr_number}/merge", json={})
+
+    # --- NEW: Repo file reading methods ---
+
+    async def get_file_contents(self, owner: str, repo: str, path: str, ref: str = "main"):
+        """
+        Get the contents of a file from GitHub.
+        Maps to: GET /repos/{owner}/{repo}/contents/{path}
+        """
+        path = f"/repos/{owner}/{repo}/contents/{path}"
+        params = {"ref": ref}
+        data = await self.get(path, params=params)
+        content = base64.b64decode(data["content"]).decode()
+        return {
+            "path": data["path"],
+            "content": content,
+            "size": data.get("size"),
+            "sha": data.get("sha"),
+            "download_url": data.get("download_url")
+        }
+
+    async def list_repo_contents(self, owner: str, repo: str, ref: str = "main", path: str = ""):
+        """
+        List files and folders in a repo directory.
+        Maps to: GET /repos/{owner}/{repo}/contents/{path}
+        """
+        list_path = f"/repos/{owner}/{repo}/contents/{path}" if path else f"/repos/{owner}/{repo}/contents"
+        return await self.get(list_path, params={"ref": ref})
+
+    async def get_git_tree(self, owner: str, repo: str, ref: str = "main", recursive: bool = True):
+        """
+        Get full recursive file tree of a repo.
+        Maps to: GET /repos/{owner}/{repo}/git/trees/{ref}?recursive=1
+        """
+        return await self.get(
+            f"/repos/{owner}/{repo}/git/trees/{ref}",
+            params={"recursive": "1" if recursive else "0"}
+        )
