@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: github-mcp-server
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m mcp_server.main
+    envVars:
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: PORT
+        value: 10000
+      - key: ALLOWED_REPOS
+        value: Arijit15122002/Elysian

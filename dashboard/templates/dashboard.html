@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCP Admin Dashboard</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 40px;
+        background: #f5f7fa;
+        color: #333;
+      }
+      h1 {
+        color: #2c3e50;
+      }
+      .card-row {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+      }
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        flex: 1;
+        min-width: 150px;
+      }
+      .card-label {
+        font-size: 0.9em;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .big {
+        font-size: 2em;
+        font-weight: bold;
+        margin-top: 8px;
+      }
+      .success {
+        color: #27ae60;
+      }
+      .failure {
+        color: #c0392b;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      th,
+      td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid #e0e0e0;
+      }
+      th {
+        background: #3498db;
+        color: white;
+        font-weight: 600;
+      }
+      tr:nth-child(even) {
+        background: #fafafa;
+      }
+      tr:hover {
+        background: #f1f8ff;
+      }
+      .status-success {
+        color: #27ae60;
+        font-weight: bold;
+      }
+      .status-failure {
+        color: #c0392b;
+        font-weight: bold;
+      }
+      .muted {
+        color: #888;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>📊 MCP Admin Dashboard</h1>
+    <p class="muted">
+      Tracks how often the AI picks the correct tool, wrong tool, or fails.
+    </p>
+
+    <div class="card-row">
+      <div class="card">
+        <div class="card-label">Total Calls</div>
+        <div class="big">{{ metrics.total }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Successes</div>
+        <div class="big success">{{ metrics.successes }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Failures</div>
+        <div class="big failure">{{ metrics.failures }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Correct Tool</div>
+        <div class="big">{{ metrics.correct_tool }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Wrong Tool</div>
+        <div class="big">{{ metrics.wrong_tool }}</div>
+      </div>
+    </div>
+
+    <h2>Recent Tool Calls</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Time (UTC)</th>
+          <th>Tool Called</th>
+          <th>Expected Tool</th>
+          <th>Actual Tool</th>
+          <th>Status</th>
+          <th>Error Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.created_at }}</td>
+          <td>{{ log.tool_name }}</td>
+          <td>{{ log.expected_tool or "-" }}</td>
+          <td>{{ log.actual_tool }}</td>
+          <td>
+            {% if log.success == 1 %}
+            <span class="status-success">Success</span>
+            {% else %}
+            <span class="status-failure">Failed</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ log.error_message or "-" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </body>
+</html>
