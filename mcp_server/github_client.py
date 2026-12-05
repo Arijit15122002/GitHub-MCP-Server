@@ -117,17 +117,19 @@ class GitHubClient:
         return await self._post(path, json=[label])
 
     async def create_or_update_file(self, owner: str, repo: str, path: str, content: str, message: str, branch: str = "main"):
-        """
-        Create or update a file.
-        Maps to: PUT /repos/{owner}/{repo}/contents/{path}
-        """
-        encoded = base64.b64encode(content.encode()).decode()
-        put_path = f"/repos/{owner}/{repo}/contents/{path}"
-        return await self._put(put_path, json={
+        client = await self._get_client()
+        url = f"/repos/{owner}/{repo}/contents/{path}"
+        payload = {
             "message": message,
-            "content": encoded,
-            "branch": branch
-        })
+            "content": base64.b64encode(content.encode()).decode(),
+            "branch": branch,
+        }
+        existing = await client.get(url, params={"ref": branch})
+        if existing.status_code == 200:
+            payload["sha"] = existing.json()["sha"]
+        elif existing.status_code != 404:
+            existing.raise_for_status()
+        return await self._put(url, json=payload)
 
     async def create_branch(self, owner: str, repo: str, branch: str, from_branch: str = "main"):
         """
