@@ -132,14 +132,15 @@ class GitHubClient:
     async def create_branch(self, owner: str, repo: str, branch: str, from_branch: str = "main"):
         """
         Create a new branch.
-        Maps to: POST /git/refs
+        Maps to: POST /repos/{owner}/{repo}/git/refs
         """
-        ref_data = await self.get(f"/git/ref/heads/{from_branch}")
+        ref_data = await self.get(f"/repos/{owner}/{repo}/git/ref/heads/{from_branch}")
         sha = ref_data["object"]["sha"]
-        return await self._post(f"/git/refs", json={
+        return await self._post(f"/repos/{owner}/{repo}/git/refs", json={
             "ref": f"refs/heads/{branch}",
             "sha": sha
         })
+
 
     async def create_pull_request(self, owner: str, repo: str, title: str, head: str, base: str = "main", body: str = ""):
         """
